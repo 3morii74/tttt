@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hisham Mohamed Sayed Osman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="hero">
+        <div class="overlay"></div>
+        <div class="hero__content container">
+            <div class="hero__photos">
+                <div class="sadaqa-badge">صدقة جارية</div>
+                <div class="photo-slider" id="photoSlider">
+                    <div class="photo-slide" id="photoPrimary">
+                        <img src="WhatsApp_Image_2025-09-03_at_4.30.19_PM.jpeg" alt="صورة 1" />
+                    </div>
+                    <div class="photo-slide" id="photoSecondary">
+                        <img src="WhatsApp Image 2025-09-03 at 4.30.52 PM.jpeg" alt="صورة 2" />
+                    </div>
+                    <div class="photo-slide" id="photoThird"> <img src="WhatsApp Image 2025-09-03 at 4.30.52 PM.jpeg"
+                            alt="صورة 3" /></div>
+                    <div class="photo-slide" id="photoFourth"> <img src="Screenshot 2025-09-03 175905.png"
+                            alt="صورة4" /></div>
+                    <div class="photo-slide" id="photoFifth"> <img src="Screenshot 2025-09-03 175833.png"
+                            alt="صورة 5" /></div>
+                </div>
+                <div class="slider-controls">
+                    <button class="slider-btn slider-btn--prev" id="prevBtn">‹</button>
+                    <div class="slider-dots" id="sliderDots"></div>
+                    <button class="slider-btn slider-btn--next" id="nextBtn">›</button>
+                </div>
+            </div>
+            <div class="hero__text">
+                <h1 class="name" contenteditable="true">هشام محمد سيد عثمان</h1>
+                <p class="dates" contenteditable="true">١٤٤٧هـ - ٢٠٢٥م</p>
+                <p class="intro">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيم</p>
+                <p class="basmala" contenteditable="true">
+                    وَبَشِّرِ الصَّابِرِينَ • الَّذِينَ إِذَا أَصَابَتْهُمْ مُصِيبَةٌ قَالُوا إِنَّا لِلَّهِ وَإِنَّا
+                    إِلَيْهِ رَاجِعُونَ •
+                    أُولَٰئِكَ عَلَيْهِمْ صَلَوَاتٌ مِنْ رَبِّهِمْ وَرَحْمَةٌ وَأُولَٰئِكَ هُمُ الْمُهْتَدُونَ (البقرة:
+                    ١٥٥–١٥٧)
+                </p>
+            </div>
+        </div>
+        <nav class="nav container">
+            <a href="#duas">الأدعية</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="duas" class="section section--accent">
+            <div class="container">
+                <h2>أدعية للمتوفى</h2>
+                <div class="dua-card" id="duaCard">
+                    <div class="dua-header">
+                        <div>
+                            <strong>دعاء متغير</strong>
+                            <small id="duaSource"></small>
+                        </div>
+                        <div class="dua-actions">
+                            <button id="refreshDua" class="btn">تحديث الدعاء</button>
+                        </div>
+                    </div>
+                    <blockquote class="dua-text" id="duaText">جارٍ جلب الدعاء...</blockquote>
+                    <p class="dua-trans" id="duaTrans"></p>
+                </div>
+
+                <div class="dua-list" id="duaList">
+                    <h3>أدعية ثابتة</h3>
+                    <ul id="staticDuas"></ul>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>
+                صدقة جارية: شارك الصفحة وادعُ للمتوفى.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const byId = (id) => document.getElementById(id);
+            const photoPrimary = byId('photoPrimary');
+            const photoSecondary = byId('photoSecondary');
+            const photoTertiary = byId('photoTertiary');
+            const photoThird = byId('photoThird');
+            const photoFourth = byId('photoFourth');
+            const photoFifth = byId('photoFifth');
+            const photoSixth = byId('photoSixth');
+            const primaryUploader = byId('primaryUploader');
+            const secondaryUploader = byId('secondaryUploader');
+            const tertiaryUploader = byId('tertiaryUploader');
+            const refreshBtn = byId('refreshDua');
+            const duaTextEl = byId('duaText');
+            const duaTransEl = byId('duaTrans');
+            const duaSourceEl = byId('duaSource');
+            const staticDuasUl = byId('staticDuas');
+
+            const photoSlider = byId('photoSlider');
+            const prevBtn = byId('prevBtn');
+            const nextBtn = byId('nextBtn');
+            const sliderDots = byId('sliderDots');
+
+            let currentSlide = 0;
+            const slides = [photoPrimary, photoSecondary, photoTertiary, photoThird, photoFourth, photoFifth, photoSixth].filter(Boolean);
+
+            const STORAGE_KEYS = { primary: 'memorial_photo_primary', secondary: 'memorial_photo_secondary', tertiary: 'memorial_photo_tertiary', third: 'memorial_photo_third', fourth: 'memorial_photo_fourth', fifth: 'memorial_photo_fifth', sixth: 'memorial_photo_sixth' };
+
+            const DYNAMIC_DUAS = [
+                { ar: 'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ', en: 'O Allah, forgive him, have mercy on him, grant him well-being and pardon him.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ اجْعَلْ قَبْرَهُ رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ', en: 'O Allah, make his grave a garden from the gardens of Paradise.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ نَوِّرْ قَبْرَهُ وَوَسِّعْ مُدْخَلَهُ وَثَبِّتْهُ عِنْدَ السُّؤَالِ', en: 'O Allah, illuminate his grave, widen his entrance, and keep him firm when questioned.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ أَكْرِمْ نُزُلَهُ وَوَسِّعْ مُدْخَلَهُ وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ', en: 'O Allah, be generous to him, cause his entrance to be wide, and wash him with water, snow and hail.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ نَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الأَبْيَضَ مِنَ الدَّنَسِ', en: 'O Allah, cleanse him of his transgressions as white cloth is cleansed of stains.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ أَدْخِلْهُ الْجَنَّةَ وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ', en: 'O Allah, take him into Paradise and protect him from the punishment of the grave and the Fire.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ إِنَّهُ فِي ذِمَّتِكَ وَحَبْلِ جِوَارِكَ فَقِهِ مِنْ فِتْنَةِ الْقَبْرِ وَعَذَابِ النَّارِ', en: 'O Allah, surely he is under Your protection and in the rope of Your security, so save him from the trial of the grave and from the punishment of the Fire.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ عَبْدُكَ وَابْنُ أَمَتِكَ احْتَاجَ إِلَى رَحْمَتِكَ وَأَنْتَ غَنِيٌّ عَنْ عَذَابِهِ', en: 'O Allah, Your male slave and the child of Your female slave is in need of Your mercy, and You are not in need of his torment.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ إِنْ كَانَ مُحْسِنًا فَزِدْ فِي حَسَنَاتِهِ وَإِنْ كَانَ مُسِيئًا فَتَجَاوَزْ عَنْهُ', en: 'O Allah, if he was pious then increase his rewards and if he was a transgressor then pardon him.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ ارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ وَاخْلُفْهُ فِي عَقِبِهِ', en: 'O Allah, raise his rank among the guided and grant succession for him among his descendants.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ لا تَحْرِمْنَا أَجْرَهُ وَلا تُضِلَّنَا بَعْدَهُ وَاغْفِرْ لَنَا وَلَهُ', en: 'O Allah, do not forbid us his reward and do not send us astray after him; forgive us and him.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ افْسَحْ لَهُ فِي قَبْرِهِ وَنَوِّرْ لَهُ فِيهِ', en: 'O Allah, enlarge for him his grave and shed light upon him in it.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ ثَبِّتْهُ عِنْدَ السُّؤَالِ وَأَلْحِقْهُ بِالصَّالِحِينَ', en: 'O Allah, keep him firm when questioned and join him with the righteous.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ اجْعَلْهُ مِنْ أَهْلِ الْجَنَّةِ وَأَعِذْهُ مِنْ عَذَابِ النَّارِ', en: 'O Allah, make him among the people of Paradise and protect him from the punishment of the Fire.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ ارْحَمْهُ رَحْمَةً وَاسِعَةً وَاجْعَلْهُ مِنْ عِبَادِكَ الصَّالِحِينَ', en: 'O Allah, have mercy on him with a vast mercy and make him among Your righteous servants.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَأَلْحِقْهُ بِالرَّفِيقِ الأَعْلَى', en: 'O Allah, forgive him, have mercy on him, and join him with the Highest Companion.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا وَشَاهِدِنَا وَغَائِبِنَا وَصَغِيرِنَا وَكَبِيرِنَا وَذَكَرِنَا وَأُنْثَانَا', en: 'O Allah, forgive our living and our dead, those present and those absent, our young and our old, our males and our females.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الإِسْلَامِ وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الإِيمَانِ', en: 'O Allah, whomsoever You keep alive from among us, keep him alive upon Islam; and whomsoever You cause to die from among us, cause him to die upon faith.', src: 'Islamic Sources', cite: 'https://islamawareness.net/Dua/Fortress/055.html' },
+                { ar: 'اللَّهُمَّ اجْعَلْ قَبْرَهُ بَعْدَ فِرَاقِ الدُّنْيَا خَيْرَ مَنْزِلٍ يَأْوِي إِلَيْهِ', en: 'O Allah, make his grave after leaving this world the best of homes he goes to.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ آنِسْ وَحْشَتَهُ وَارْحَمْ غُرْبَتَهُ وَتَجَاوَزْ عَنْ سَيِّئَاتِهِ', en: 'O Allah, comfort his loneliness, have mercy on his estrangement, and pardon his sins.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ اجْعَلْ قَبْرَهُ نُورًا وَرَوْضَةً وَفُسْحَةً إِلَى يَوْمِ يُبْعَثُونَ', en: 'O Allah, make his grave light, a garden, and spacious until the Day they are resurrected.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ جَافِ الأَرْضَ عَنْ جَنْبَيْهِ وَافْتَحْ لَهُ بَابًا إِلَى الجَنَّةِ', en: 'O Allah, keep the earth away from his sides and open for him a gate to Paradise.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ لَقِّنْهُ حُجَّتَهُ وَثَبِّتْهُ عِنْدَ السُّؤَالِ', en: 'O Allah, teach him his proof and keep him firm when questioned.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ اجْعَلْ كِتَابَهُ فِي عَلِّيِّينَ وَحَاسِبْهُ حِسَابًا يَسِيرًا', en: 'O Allah, place his record in Illiyyeen and grant him an easy reckoning.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ آنِسْهُ فِي وَحْدَتِهِ وَوَحْشَتِهِ وَغُرْبَتِهِ', en: 'O Allah, be a comfort for him in his solitude, loneliness, and estrangement.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ اجْعَلْ عَمَلَهُ الصَّالِحَ رَفِيقَهُ فِي قَبْرِهِ', en: 'O Allah, make his righteous deeds his companion in his grave.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ ارْفَعْ مَنْزِلَتَهُ وَزِدْ فِي إِيمَانِهِ وَنُورِهِ', en: 'O Allah, raise his station and increase him in faith and light.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ آتِهِ بُرْهَانَهُ وَنُورَهُ وَهَيِّئْ لَهُ مِنْ أَمْرِهِ رَشَدًا', en: 'O Allah, grant him his proof and light, and ease his affairs to right guidance.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ اجْعَلْ خَيْرَ أَيَّامِهِ يَوْمَ يَلْقَاكَ', en: 'O Allah, make the best of his days the day he meets You.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ تَجَاوَزْ عَنْ سَيِّئَاتِهِ وَضَاعِفْ لَهُ حَسَنَاتِهِ', en: 'O Allah, overlook his bad deeds and multiply his good deeds.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ يَمِّنْ كِتَابَهُ وَهَوِّنْ عَلَيْهِ الْحِسَابَ وَثَبِّتْ قَدَمَهُ عَلَى الصِّرَاطِ', en: 'O Allah, place his record in his right hand, make his reckoning easy, and keep him firm on the Sirat.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ أَلْحِقْهُ بِالنَّبِيِّينَ وَالصِّدِّيقِينَ وَالشُّهَدَاءِ وَالصَّالِحِينَ', en: 'O Allah, join him with the prophets, the truthful, the martyrs, and the righteous.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ اسْتُرْ عَوْرَتَهُ وَآمِنْ رَوْعَتَهُ وَارْفَعْ دَرَجَتَهُ', en: 'O Allah, conceal his faults, grant him safety, and raise his rank.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ اجْعَلْ قَبْرَهُ رَوْضَةً مِنْ رِيَاضِ النَّعِيمِ وَنَزِّهْهُ مِنْ فِتَنِ الْقُبُورِ', en: 'O Allah, make his grave a garden of bliss and protect him from the trials of the graves.', src: 'Curated', cite: 'https://duas.com/' },
+                { ar: 'اللَّهُمَّ اجْعَلْ قَبْرَهُ مُضِيئًا مُنِيرًا لَا ظُلْمَةَ فِيهِ وَلَا وَحْشَةَ', en: 'O Allah, make his grave illuminated with no darkness and no loneliness.', src: 'Curated', cite: 'https://duas.com/' }
+            ];
+
+            const STATIC_DUAS = [
+                {
+                    ar: 'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ',
+                    en: 'O Allah, forgive him, have mercy on him, grant him well-being and pardon him.',
+                    src: 'Duas.com', cite: 'https://duas.com/'
+                },
+                {
+                    ar: 'اللَّهُمَّ اجْعَلْ قَبْرَهُ رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ',
+                    en: 'O Allah, make his grave a garden from the gardens of Paradise.',
+                    src: 'ICC Cleveland', cite: 'https://iccleveland.org/duas/'
+                },
+                {
+                    ar: 'اللَّهُمَّ ارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ وَاخْلُفْهُ فِي عَقِبِهِ',
+                    en: 'O Allah, raise his rank among the guided and grant succession for him among his descendants.',
+                    src: 'Curated', cite: 'https://duas.com/'
+                },
+                {
+                    ar: 'اللَّهُمَّ لا تَحْرِمْنَا أَجْرَهُ وَلا تَفْتِنَّا بَعْدَهُ',
+                    en: 'O Allah, do not deprive us of his reward and do not try us after him.',
+                    src: 'Duas.com', cite: 'https://duas.com/'
+                },
+                {
+                    ar: 'إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ',
+                    en: 'Indeed we belong to Allah, and indeed to Him we will return.',
+                    src: 'Quranic', cite: 'https://iccleveland.org/duas/'
+                }
+            ];
+
+            // نظام الأدعية المتغيرة - اللوجيك المحسن
+            let currentDuaIndex = 0;
+            let duaInterval;
+
+            function showCurrentDua() {
+                const dua = DYNAMIC_DUAS[currentDuaIndex];
+                if (duaTextEl) duaTextEl.textContent = dua.ar;
+                if (duaTransEl) duaTransEl.textContent = dua.en;
+                if (duaSourceEl) duaSourceEl.textContent = dua.src;
+            }
+
+            function moveToNextDua() {
+                currentDuaIndex = (currentDuaIndex + 1) % DYNAMIC_DUAS.length;
+            }
+
+            function showNextDua() {
+                moveToNextDua();
+                showCurrentDua();
+            }
+
+            function startDuaInterval() {
+                clearInterval(duaInterval);
+                duaInterval = setInterval(showNextDua, 11000);
+            }
+
+            function refreshDua() {
+                // إيقاف العد التلقائي
+                clearInterval(duaInterval);
+
+                // الانتقال للدعاء التالي وعرضه
+                showNextDua();
+
+                // إعادة بدء العد التلقائي
+                startDuaInterval();
+            }
+
+            function initializeDuas() {
+                // عرض أول دعاء (Index 0)
+                showCurrentDua();
+                // بدء العد التلقائي
+                startDuaInterval();
+            }
+
+            // دوال الصور
+            function setImageFromDataUrl(container, dataUrl) {
+                const img = new Image();
+                img.src = dataUrl;
+                const oldImg = container.querySelector('img');
+                if (oldImg) oldImg.remove();
+                container.appendChild(img);
+                container.classList.add('has-image');
+            }
+
+            function setImageFromUrl(container, url) {
+                if (!url) return;
+                const img = new Image();
+                img.src = url;
+                const oldImg = container.querySelector('img');
+                if (oldImg) oldImg.remove();
+                container.appendChild(img);
+                container.classList.add('has-image');
+            }
+
+            function getParam(name) {
+                const u = new URL(window.location.href);
+                return u.searchParams.get(name) || '';
+            }
+
+            function saveImage(slotKey, dataUrl) {
+                try {
+                    localStorage.setItem(slotKey, dataUrl);
+                } catch (_) { }
+            }
+
+            function loadSavedImage(slotKey, container) {
+                const dataUrl = localStorage.getItem(slotKey);
+                if (dataUrl) setImageFromDataUrl(container, dataUrl);
+            }
+
+            function handleUpload(input, container, slotKey) {
+                if (!input) return;
+                input.addEventListener('change', () => {
+                    const file = input.files && input.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const dataUrl = e.target?.result;
+                        if (typeof dataUrl === 'string') {
+                            setImageFromDataUrl(container, dataUrl);
+                            saveImage(slotKey, dataUrl);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // دوال السلايدر
+            function showSlide(index) {
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('active', i === index);
+                });
+                const dots = sliderDots.querySelectorAll('.slider-dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === index);
+                });
+                currentSlide = index;
+            }
+
+            function nextSlide() {
+                const next = (currentSlide + 1) % slides.length;
+                showSlide(next);
+            }
+
+            function prevSlide() {
+                const prev = (currentSlide - 1 + slides.length) % slides.length;
+                showSlide(prev);
+            }
+
+            function createDots() {
+                sliderDots.innerHTML = '';
+                slides.forEach((_, i) => {
+                    const dot = document.createElement('div');
+                    dot.className = `slider-dot ${i === 0 ? 'active' : ''}`;
+                    dot.addEventListener('click', () => showSlide(i));
+                    sliderDots.appendChild(dot);
+                });
+            }
+
+            let autoSlideInterval;
+            function startAutoSlide() {
+                if (autoSlideInterval) clearInterval(autoSlideInterval);
+                autoSlideInterval = setInterval(nextSlide, 5000);
+            }
+
+            function stopAutoSlide() {
+                clearInterval(autoSlideInterval);
+            }
+
+            function renderStaticDuas() {
+                staticDuasUl.innerHTML = '';
+                STATIC_DUAS.forEach((d) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<div style="font-weight:700">${d.ar}</div>${d.en ? `<div style="color:#b9d5cf">${d.en}</div>` : ''}<div style="margin-top:.25rem; font-size:.85rem; color:#9fc7c0">المصدر: <a href="${d.cite}" target="_blank" rel="noopener" style="color:inherit">${d.src}</a></div>`;
+                    staticDuasUl.appendChild(li);
+                });
+            }
+
+            // إعداد الأحداث
+            if (primaryUploader && photoPrimary) handleUpload(primaryUploader, photoPrimary, STORAGE_KEYS.primary);
+            if (secondaryUploader && photoSecondary) handleUpload(secondaryUploader, photoSecondary, STORAGE_KEYS.secondary);
+            if (tertiaryUploader && photoTertiary) handleUpload(tertiaryUploader, photoTertiary, STORAGE_KEYS.tertiary);
+
+            if (prevBtn) prevBtn.addEventListener('click', () => {
+                stopAutoSlide();
+                prevSlide();
+                startAutoSlide();
+            });
+
+            if (nextBtn) nextBtn.addEventListener('click', () => {
+                stopAutoSlide();
+                nextSlide();
+                startAutoSlide();
+            });
+
+            if (photoSlider) {
+                photoSlider.addEventListener('mouseenter', stopAutoSlide);
+                photoSlider.addEventListener('mouseleave', () => {
+                    startAutoSlide();
+                });
+                photoSlider.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].screenX;
+                    stopAutoSlide();
+                });
+                photoSlider.addEventListener('touchend', (e) => {
+                    touchEndX = e.changedTouches[0].screenX;
+                    handleSwipe();
+                    startAutoSlide();
+                });
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    stopAutoSlide();
+                } else {
+                    startAutoSlide();
+                }
+            });
+
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        nextSlide();
+                    } else {
+                        prevSlide();
+                    }
+                }
+            }
+
+            if (refreshBtn) refreshBtn.addEventListener('click', refreshDua);
+
+            // تحميل الصور من URL parameters
+            const p1 = getParam('img1');
+            const p2 = getParam('img2');
+            const p3 = getParam('img3');
+            const p4 = getParam('img4');
+            const p5 = getParam('img5');
+            const p6 = getParam('img6');
+
+            if (p1) setImageFromUrl(photoPrimary, p1);
+            else if (photoPrimary) loadSavedImage(STORAGE_KEYS.primary, photoPrimary);
+
+            if (p2) setImageFromUrl(photoSecondary, p2);
+            else if (photoSecondary) loadSavedImage(STORAGE_KEYS.secondary, photoSecondary);
+
+            if (p3) setImageFromUrl(photoTertiary || photoThird, p3);
+            else if (photoTertiary) loadSavedImage(STORAGE_KEYS.tertiary, photoTertiary);
+            else if (photoThird) loadSavedImage(STORAGE_KEYS.third, photoThird);
+
+            if (p4) setImageFromUrl(photoFourth, p4);
+            else if (photoFourth) loadSavedImage(STORAGE_KEYS.fourth, photoFourth);
+
+            if (p5) setImageFromUrl(photoFifth, p5);
+            else if (photoFifth) loadSavedImage(STORAGE_KEYS.fifth, photoFifth);
+
+            if (p6) setImageFromUrl(photoSixth, p6);
+            else if (photoSixth) loadSavedImage(STORAGE_KEYS.sixth, photoSixth);
+
+            // تهيئة الصفحة
+            renderStaticDuas();
+            initializeDuas();
+            createDots();
+            showSlide(0);
+            startAutoSlide();
+        })();
+    </script>
+</body>
+
+</html>
